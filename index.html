@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f1f0,#111013);--card:light-dark(#fff,#1d1b1f);--ink:light-dark(#1b1619,#f3eff0);--mut:light-dark(#6a6064,#a9a0a4);--line:light-dark(#e6dfe0,#302c31);--co:light-dark(#8e2342,#ff8fa9);--coi:#fff7f3;--wine:#3a0e1c;--blush:#f4c7b6;--b:light-dark(#2747d6,#8ea2ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:48px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -111,7 +111,7 @@ header h1 em{font-style:normal;color:var(--blush)}
 <h2>Calendario</h2>
 <div class="dow"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
 <div id="cal"></div>
-<p class="leg"><span><i></i><span id="lga">Ana</span></span><span><i class="b"></i><span id="lgb">Julio</span></span><span>Punto relleno = sesión hecha</span><span><i class="xd"></i>Extra o comida</span></p>
+<p class="leg"><span><i></i><span id="lga">Ana</span></span><span><i class="b"></i><span id="lgb">Julio</span></span><span>Punto relleno = sesión hecha</span><span><i class="xd"></i>Extra, comida o suplemento</span></p>
 <p class="note">Toca cualquier día, también los de descanso, para apuntar un extra.</p>
 </section>
 
@@ -165,6 +165,11 @@ label input,label textarea{margin-top:6px;font-weight:400}
 .fd3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fd3 button{min-height:74px;border-radius:14px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--mut);padding:4px}
 .fd3 button span{font-size:30px;line-height:1.15}
+.supl{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.supl h3{font-size:19px;margin-bottom:10px}
+.srow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:6px;align-items:center}
+.srow button{width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:var(--mut);font-size:20px}
+.supl .btns{margin:6px 0 0}
 .fd3 button[aria-pressed=true]{border:2px solid var(--co);color:var(--ink);background:var(--card)}
 </style>
 <section class="det wrap" id="det">
@@ -199,8 +204,13 @@ label input,label textarea{margin-top:6px;font-weight:400}
 <div class="fd3" id="fd3" role="group" aria-label="¿Qué tal has comido?"></div>
 <label for="fcf">Confiesa tu picoteo</label><input id="fcf" type="text" maxlength="140" placeholder="Ej.: dos onzas de chocolate a las 11 de la noche">
 </div>
+<div class="supl">
+<h3 id="sh3">¿Qué suplementos has tomado hoy?</h3>
+<div id="sl"></div>
+<div class="btns"><button class="ghost" id="sadd">+ Añadir suplemento</button><button class="ghost" id="srep" hidden>Repetir los del último día</button></div>
+</div>
 <div class="oth"><h3><i></i><span id="on">Julio</span></h3>
-<dl><dt class="sr">Estado</dt><dd class="sr" id="os">Todavía no</dd><dt class="sr">Peso</dt><dd class="sr" id="ok">—</dd><dt class="sr">Sensación</dt><dd class="sr" id="om">—</dd><dt class="sr">Nota</dt><dd class="sr" id="onote">—</dd><dt>Extras</dt><dd id="ox">—</dd><dt>Comida</dt><dd id="ofd">—</dd></dl>
+<dl><dt class="sr">Estado</dt><dd class="sr" id="os">Todavía no</dd><dt class="sr">Peso</dt><dd class="sr" id="ok">—</dd><dt class="sr">Sensación</dt><dd class="sr" id="om">—</dd><dt class="sr">Nota</dt><dd class="sr" id="onote">—</dd><dt>Extras</dt><dd id="ox">—</dd><dt>Comida</dt><dd id="ofd">—</dd><dt>Suplementos</dt><dd id="osp">—</dd></dl>
 <div class="chs" id="chs" hidden>
 <p class="ml" id="chl">Anímale</p>
 <div class="chb" id="chb"></div>
@@ -351,6 +361,19 @@ label input,label textarea{margin-top:6px;font-weight:400}
 <div class="row2"><input id="cin" type="text" maxlength="300" placeholder="Escribe un comentario…" enterkeyhint="send"><button class="sm" id="csend">Enviar</button></div></div>
 </div>
 
+<style>
+.mot{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:24px;background:rgba(30,12,20,.45)}
+.motc{position:relative;width:min(100%,380px);background:#f9dfe6;color:#111;border-radius:26px;padding:34px 24px 26px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:pop .35s ease-out}
+.motc::before{content:"❄";position:absolute;left:18px;top:14px;font-size:18px;opacity:.5}
+.motc .mx{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.06);color:#111;font-size:20px}
+.motc p{margin:0;font:700 22px/1.35 Archivo,Inter,sans-serif}
+.motc small{display:block;margin-top:14px;font-size:13px;color:#5a4a50}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+</style>
+<div class="mot" id="mot" hidden role="dialog" aria-modal="true" aria-labelledby="mott">
+<div class="motc"><button class="mx" id="motx" aria-label="Cerrar">✕</button><p id="mott"></p><small id="mots"></small></div>
+</div>
+
 <div class="cel" id="cel" hidden role="dialog" aria-modal="true" aria-labelledby="celt">
 <canvas id="celc"></canvas>
 <div class="celin">
@@ -421,7 +444,7 @@ const renderCal=p=>{
     const wk=document.createElement("div");wk.className="wk";
     for(let i=0;i<7;i++){
       const k=ymd(d),n=map[k];let c;
-      const xm=XI("a",k).length||XI("b",k).length||FO("a",k).m||FO("b",k).m||FO("a",k).c||FO("b",k).c?'<i class="xm"></i>':"";
+      const xm=XI("a",k).length||XI("b",k).length||FO("a",k).m||FO("b",k).m||FO("a",k).c||FO("b",k).c||SP("a",k).length||SP("b",k).length?'<i class="xm"></i>':"";
       c=document.createElement("button");c.dataset.d=k;
       if(n){c.className="d t";
         c.setAttribute("aria-label","Sesión "+n+", "+d.getDate()+" de "+MESL[d.getMonth()]);
@@ -449,6 +472,7 @@ const renderOther=p=>{
   $("om").textContent=l.mood>=1&&l.mood<=5?MO[l.mood-1]+" "+ML[l.mood-1]:"—";$("onote").textContent=l.note||"—";
   document.querySelectorAll(".oth .sr").forEach(x=>x.hidden=!sel);
   const ox=XI(o,selD);$("ox").textContent=ox.length?ox.map(x=>x.t+(x.d?" ("+x.d+")":"")).join(" · "):"—";
+  const osp=SP(o,selD).filter(x=>x.n);$("osp").textContent=osp.length?osp.map(x=>x.n+(x.q?" "+x.q:"")).join(" · "):"—";
   const of=FO(o,selD);$("ofd").textContent=of.m||of.c?[of.m?FD[of.m-1].join(" "):"",of.c?"«"+of.c+"»":""].filter(Boolean).join(" · "):"—";
 };
 const renderExtras=()=>{
@@ -457,6 +481,7 @@ const renderExtras=()=>{
   const f=FO(me,selD);$("fh").textContent="¿Qué tal has comido, "+names[me]+"?";
   document.querySelectorAll("#fd3 button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.f===f.m)));
   if(document.activeElement!==$("fcf"))$("fcf").value=f.c||"";
+  renderSupl();
   if(!it.length){const li=document.createElement("p");li.className="xe";li.textContent="Nada todavía. Yoga, caminar, bici… lo que hayas hecho de más.";ul.append(li)}
   it.forEach((x,i)=>{const li=document.createElement("li"),sp=document.createElement("span"),b=document.createElement("b");b.textContent=x.t;sp.append(b);if(x.d)sp.append(" · "+x.d);
     const del=document.createElement("button");del.dataset.i=i;del.textContent="×";del.setAttribute("aria-label","Quitar "+x.t);li.append(sp,del);ul.append(li)});
@@ -704,7 +729,7 @@ const QK=["Yoga","Caminar","Correr","Bici","Nadar","Pilates","Estiramientos"];
 $("qk").innerHTML=QK.map(x=>`<button data-q="${x}">${x}</button>`).join("");
 $("qk").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;$("xa").value=b.dataset.q;$("xd").focus()});
 const saveX=patch=>{const k=xk(me,selD),cur={...(extras[k]||{items:[]}),...patch,k,who:me,date:selD,at:Date.now()};
-  const empty=!(cur.items&&cur.items.length)&&!(cur.food&&(cur.food.m||cur.food.c));
+  const empty=!(cur.items&&cur.items.length)&&!(cur.food&&(cur.food.m||cur.food.c))&&!(cur.supl&&cur.supl.some(x=>x.n||x.q));
   if(empty)delete extras[k];else extras[k]=cur;renderAll(false);
   if(db)write("extra/"+k,empty?null:cur);else lsSave()};
 const saveExtra=items=>saveX({items:items.slice(0,12)});
@@ -712,7 +737,46 @@ const FD=[["🥦","Sano"],["🥩","Normal"],["🍕","Me he pasado"]];
 const FO=(w,d)=>{const v=extras[xk(w,d)];return v&&v.food?v.food:{m:0,c:""}};
 $("fd3").innerHTML=FD.map(([e,l],i)=>`<button data-f="${i+1}" aria-pressed="false"><span>${e}</span>${l}</button>`).join("");
 $("fd3").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;const f=FO(me,selD),m=+b.dataset.f;saveX({food:{m:f.m===m?0:m,c:f.c||""}})});
-$("fcf").addEventListener("change",()=>{const f=FO(me,selD);saveX({food:{m:f.m||0,c:$("fcf").value.trim().slice(0,140)}})});
+$("fcf").addEventListener("change",()=>{const f=FO(me,selD),c=$("fcf").value.trim().slice(0,140);saveX({food:{m:f.m||0,c}});if(c&&c!==f.c)showMot()});
+const FR=JSON.parse(`{"s": ["No pasa nada. Un día no borra todo tu trabajo 💪", "Un picoteo no define tu semana. Mañana, a lo tuyo 🌱", "Tranquilidad: lo que cuenta es lo que haces casi siempre, no un día suelto ✨", "Disfrutado y apuntado. Ahora, a seguir con tu rutina 😉", "Nadie es perfecto, y tampoco hace falta serlo 🧡", "Un capricho no te saca del camino. Sigues en él 🛤️", "La constancia gana a la perfección. Tú sigue 🔁", "Hoy toca disfrutar; mañana, volver a lo de siempre 🍫➡️🥦", "Apuntarlo con sinceridad ya es un paso. ¡Sigue así! 🙌", "Lo importante es el total de la semana, no un momento 📅", "Una onza no deshace tus sentadillas 🏋️", "Respira. Mañana es otra oportunidad para cuidarte 🌅", "Los progresos de verdad aguantan un antojo 😌", "Cuidarte también es no castigarte por un picoteo 💗", "Lo has apuntado: eso es tener el control 📝", "Pequeño desliz, gran persona. Sigue entrenando 💥", "Tu esfuerzo de estas semanas sigue ahí, intacto 🔒", "No es un paso atrás, es solo un día normal 🙂", "Que un antojo no te quite las ganas de entrenar 🔥", "Vuelve mañana a tus rutinas como si nada 🔄", "Lo que haces la mayoría de los días es lo que te transforma 🌟", "Un mal momento no es un mal día, y un mal día no es una mala semana 🌈", "Disfruta sin culpa y vuelve a tu plan ✌️", "Sigues siendo la misma persona constante de ayer 💪", "El cuerpo no lleva la cuenta de una galleta 🍪", "Lo bueno de mañana: puedes empezar el día con algo sano 🥗", "Bebe agua, duerme bien y mañana a tope 💧", "Tus músculos no se enteran de un picoteo 😄", "Hoy ha tocado esto. Mañana, tu sesión te espera ▶️", "Un día imperfecto también cuenta como parte del camino 🛣️", "No hace falta compensar nada: solo seguir 🚶", "Paso a paso. Y el siguiente paso es tu próxima sesión 👣", "Se te ha escapado un antojo, no tu disciplina 🎯", "Sé amable contigo: lo estás haciendo bien 🤍", "Al mismo ritmo de siempre: mañana más 🎵", "Tu pareja de entreno también tiene sus días. Seguís juntos 👫", "Mejor apuntarlo que esconderlo. Eso es compromiso 🏅", "Lo que importa es volver, y tú siempre vuelves 🔁", "Un antojo de hoy no pesa más que todo lo que has avanzado ⚖️", "Cierra el día con calma y mañana dale caña 💥", "El progreso no es una línea recta, y no pasa nada 📈", "Sigue sumando entrenos: eso es lo que deja huella 🐾", "Que esto te recuerde lo bien que vas el resto de días 🌸", "Una buena semana tiene sitio para un capricho 😋", "Estás construyendo un hábito, no un examen 🧱", "Mañana, desayuno rico y a por la sesión ☀️", "Lo estás haciendo mejor de lo que crees 💫", "Tus logros no se van por un picoteo 🏆", "Cuenta más lo que repites que lo que haces una vez 🔂", "Hoy, disfrutar. Mañana, entrenar. Así se equilibra la vida ☯️"], "h": ["Ya van unos cuantos picoteos esta semana. No pasa nada, pero toca volver para no perder lo que has conseguido 🔥", "Esta semana se está torciendo un poco. Tú puedes enderezarla: empieza hoy mismo 💪", "Ojo: los antojos se están convirtiendo en costumbre. Vuelve a tu rutina antes de que pese 🚦", "Tus logros te han costado mucho. No los dejes escapar: mañana, plan completo 🏆", "Toca reengancharse. Una comida sana y tu próxima sesión, sin excusas 🥦▶️", "No es para agobiarse, pero sí para despertar: vuelve a lo que te funciona ⏰", "Llevas varios días saltándote el plan. Hoy es el día perfecto para retomarlo 🔄", "Recuerda por qué empezaste. Vuelve a ello esta misma semana 🎯", "Lo que has entrenado sigue ahí, pero necesita que vuelvas a cuidarlo 🛡️", "Basta de 'mañana empiezo': el siguiente paso sano, hazlo hoy 👊", "No te castigues, pero tampoco te dejes llevar: vuelve al plan 🧭", "Tu pareja de entreno cuenta contigo. Volved juntos al ritmo 👫", "Esta semana pide un reset: agua, verdura y tu sesión pendiente 🔁", "Los hábitos se pierden poco a poco y se recuperan igual. Empieza ya 🧱", "No pierdas la racha de todo lo que llevas por unos días flojos 🔥", "Toca tomárselo en serio: planifica tus comidas de mañana ahora 📝", "Has demostrado que puedes. Ahora demuéstralo otra vez 💥", "Unos días malos los tiene cualquiera. Que no se conviertan en una semana mala 📅", "Vuelve hoy a lo básico: entreno, agua y descanso 💧", "Ánimo: lo difícil no es caer, es levantarse. Y tú te levantas 🧗", "El esfuerzo de semanas merece que vuelvas ya. ¡Vamos! 🚀", "Menos picoteo, más tú. Retoma tu rutina esta semana 💗"]}`);
+const badDays=()=>{const t=parse(selD||ymd(new Date())),m0=new Date(t);m0.setDate(t.getDate()-((t.getDay()+6)%7));let n=0;
+  for(let i=0;i<7;i++){const x=new Date(m0);x.setDate(m0.getDate()+i);const f=FO(me,ymd(x));if(f.c||f.m===3)n++}return n};
+const showMot=()=>{const hard=badDays()>=3,arr=hard?FR.h:FR.s,key="amr_mot_"+(hard?"h":"s");
+  let seen=[];try{seen=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+  let pool=arr.map((_,i)=>i).filter(i=>!seen.includes(i));if(!pool.length){seen=[];pool=arr.map((_,i)=>i)}
+  const i=pool[Math.floor(Math.random()*pool.length)];seen.push(i);store(key,JSON.stringify(seen.slice(-Math.floor(arr.length*.7))));
+  $("mott").textContent=arr[i];$("mots").textContent=hard?"Esta semana ya llevas "+badDays()+" días con picoteo":"Para "+names[me];
+  $("mot").hidden=false;$("motx").focus()};
+const hideMot=()=>{$("mot").hidden=true};
+$("motx").addEventListener("click",hideMot);
+$("mot").addEventListener("click",e=>{if(e.target===$("mot"))hideMot()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mot").hidden)hideMot()});
+const SP=(w,d)=>{const v=extras[xk(w,d)];return v&&Array.isArray(v.supl)?v.supl:[]};
+let sDraft=0,sDay="";
+const renderSupl=force=>{
+  if(sDay!==selD){sDay=selD;sDraft=0;force=true}
+  const box=$("sl"),it=SP(me,selD).filter(x=>x.n||x.q),rows=[...it,...Array.from({length:sDraft},()=>({n:"",q:""}))],ae=document.activeElement;
+  const foc=!force&&ae&&ae.tagName==="INPUT"&&box.contains(ae)&&box.querySelectorAll(".srow").length===rows.length;
+  $("sh3").textContent="¿Qué suplementos has tomado hoy, "+names[me]+"?";
+  if(!foc){box.textContent="";rows.forEach((x,i)=>{const r=document.createElement("div");r.className="srow";
+    const a=document.createElement("input");a.type="text";a.maxLength=40;a.placeholder="Ej.: Creatina";a.value=x.n;a.dataset.i=i;a.dataset.f="n";a.setAttribute("aria-label","Suplemento "+(i+1));
+    const b=document.createElement("input");b.type="text";b.maxLength=30;b.placeholder="Ej.: 5 g";b.value=x.q;b.dataset.i=i;b.dataset.f="q";b.setAttribute("aria-label","Cantidad "+(i+1));
+    const d=document.createElement("button");d.dataset.i=i;d.textContent="×";d.setAttribute("aria-label","Quitar suplemento");r.append(a,b,d);box.append(r)})}
+  let last=null;for(const v of Object.values(extras))if(v&&v.who===me&&v.date<selD&&v.supl&&v.supl.some(x=>x.n)&&(!last||v.date>last.date))last=v;
+  $("srep").hidden=!!rows.length||!last;$("srep").dataset.d=last?last.date:"";
+};
+const saveSupl=it=>saveX({supl:it.filter(x=>x.n||x.q)});
+$("sadd").addEventListener("click",()=>{sDraft++;renderSupl(true);const ins=$("sl").querySelectorAll("input[data-f=n]");if(ins.length)ins[ins.length-1].focus()});
+$("srep").addEventListener("click",()=>{const v=extras[xk(me,$("srep").dataset.d)];if(v&&v.supl){saveSupl(v.supl.map(x=>({...x})));renderSupl(true)}});
+let sSkip=false;
+$("sl").addEventListener("pointerdown",e=>{if(e.target.closest("button[data-i]"))sSkip=true});
+$("sl").addEventListener("change",e=>{const t=e.target;if(t.tagName!=="INPUT"||sSkip)return;
+  const it=SP(me,selD).filter(x=>x.n||x.q).map(x=>({...x})),i=+t.dataset.i,v=t.value.trim();
+  if(i<it.length){it[i][t.dataset.f]=v}else{if(!v)return;const row=t.closest(".srow"),n=row.querySelector("[data-f=n]").value.trim(),q=row.querySelector("[data-f=q]").value.trim();it.push({n,q});sDraft=Math.max(0,sDraft-1)}
+  saveSupl(it)});
+$("sl").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");sSkip=false;if(!b)return;b.blur();
+  const it=SP(me,selD).filter(x=>x.n||x.q).map(x=>({...x})),i=+b.dataset.i;
+  if(i<it.length){it.splice(i,1);saveSupl(it)}else sDraft=Math.max(0,sDraft-1);renderSupl(true)});
 $("xadd").addEventListener("click",()=>{const t=$("xa").value.trim(),dd=$("xd").value.trim();
   if(!t){$("xa").focus();return}saveExtra([...XI(me,selD),{t:t.slice(0,40),d:dd.slice(0,60)}]);$("xa").value="";$("xd").value=""});
 $("xl").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;const it=[...XI(me,selD)];it.splice(+b.dataset.i,1);saveExtra(it)});
@@ -778,7 +842,8 @@ const normLog=v=>{
 const normX=v=>{if(!v||typeof v.k!=="string"||!/^[ab]_\d{8}$/.test(v.k)||!isDate(v.date))return null;
   const it=Array.isArray(v.items)?v.items:[],f=v.food&&typeof v.food==="object"?v.food:null;
   return{k:v.k,who:v.k[0],date:v.date,at:+v.at||0,items:it.filter(x=>x&&typeof x.t==="string").map(x=>({t:x.t.slice(0,40),d:typeof x.d==="string"?x.d.slice(0,60):""})).slice(0,12),
-    food:f?{m:[1,2,3].includes(+f.m)?+f.m:0,c:typeof f.c==="string"?f.c.slice(0,140):""}:null}};
+    food:f?{m:[1,2,3].includes(+f.m)?+f.m:0,c:typeof f.c==="string"?f.c.slice(0,140):""}:null,
+    supl:Array.isArray(v.supl)?v.supl.filter(x=>x&&typeof x.n==="string").map(x=>({n:x.n.slice(0,40),q:typeof x.q==="string"?x.q.slice(0,30):""})).slice(0,15):[]}};
 let firstProgs=true;
 const boot=()=>{if(!pid||!list().some(p=>p.k===pid))pid=pickProg();selD=null;fillNames();renderAll(true);fillEditor()};
 
